@@ -1,0 +1,15 @@
+services:
+  io.swagger:
+    image: ${DOCKER_REGISTRY-}ioswagger
+    build:
+      context: .
+      dockerfile: src\IO.Swagger\Dockerfile
+    ports:
+      - "8080:8080" # חובה! מאפשר לך לגשת ל-API דרך localhost:8080
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      # הזרקת פרטי ה-JWT - מוודא שהאפליקציה תעבוד מיד עם ההרצה
+      - Jwt__Key=ThisIsASecretKeyForJWTAuth1234567890!
+      - Jwt__Issuer=CalculatorApi
+      - Jwt__Audience=CalculatorUsers

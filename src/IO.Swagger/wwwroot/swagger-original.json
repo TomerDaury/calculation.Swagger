@@ -1,0 +1,139 @@
+{
+  "openapi" : "3.0.0",
+  "info" : {
+    "title" : "Calculator API with JWT",
+    "description" : "API for performing arithmetic operations based on a Header requirement.",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Local Docker environment"
+  } ],
+  "paths" : {
+    "/auth/token" : {
+      "get" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Get valid JWT token",
+        "description" : "Generates a JWT token with an expiration claim.",
+        "operationId" : "GetToken",
+        "responses" : {
+          "200" : {
+            "description" : "Token generated successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/inline_response_200"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute" : {
+      "post" : {
+        "tags" : [ "Calculator" ],
+        "summary" : "Perform arithmetic calculation",
+        "description" : "Receives two numbers and performs an operation defined in the Header.",
+        "operationId" : "ExecuteCalculation",
+        "parameters" : [ {
+          "name" : "X-Operation",
+          "in" : "header",
+          "description" : "The operation to perform (add, subtract, multiply, divide)",
+          "required" : true,
+          "style" : "simple",
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "add", "subtract", "multiply", "divide" ]
+          }
+        } ],
+        "requestBody" : {
+          "description" : "Two numbers for calculation",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CalculationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Calculation successful",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CalculationResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid input or division by zero"
+          },
+          "401" : {
+            "description" : "Unauthorized - JWT missing or invalid"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "CalculationRequest" : {
+        "required" : [ "num1", "num2" ],
+        "type" : "object",
+        "properties" : {
+          "num1" : {
+            "type" : "number",
+            "example" : 10
+          },
+          "num2" : {
+            "type" : "number",
+            "example" : 5
+          }
+        }
+      },
+      "CalculationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "result" : {
+            "type" : "number",
+            "example" : 15
+          },
+          "operation" : {
+            "type" : "string",
+            "example" : "add"
+          }
+        },
+        "example" : {
+          "result" : 15,
+          "operation" : "add"
+        }
+      },
+      "inline_response_200" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "example" : {
+          "token" : "token"
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}
